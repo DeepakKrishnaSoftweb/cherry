@@ -1,4 +1,5 @@
 import 'package:awesome_dialog/awesome_dialog.dart';
+import 'package:cherry/utils/constants/app_constants/app_images.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -7,7 +8,7 @@ import '../../routes/app_routes.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/constants/app_constant_ui/universal_text.dart';
 import '../../utils/constants/app_constants/app_strings.dart';
-import '../cart_view.dart';
+import '../cart/cart_view.dart';
 import '../products/product_view.dart';
 
 class DrawerScreen extends StatefulWidget {
@@ -20,47 +21,95 @@ class DrawerScreen extends StatefulWidget {
 class _DrawerScreenState extends State<DrawerScreen> {
   @override
   Widget build(BuildContext context) {
-    List navBarItems = [
-      {
-        "title": "Account Update",
-        "icon": Icons.account_balance,
-        "route": () {
-          Get.back();
-          Get.toNamed(AppRoutes.accountUpdate);
+    List navBarItems = [];
+
+    if (box.read("userRole") == "party") {
+      navBarItems = [
+        {
+          "title": "Account Update",
+          "icon": AppImages.accountUpdate,
+          "route": () {
+            Get.back();
+            Get.toNamed(AppRoutes.accountUpdate);
+          },
         },
-      },
-      {
-        "title": "Change Password",
-        "icon": Icons.change_circle,
-        "route": () {
-          Get.back();
-          Get.toNamed(AppRoutes.changePassword);
+        {
+          "title": "Change Password",
+          "icon": AppImages.changePassword,
+          "route": () {
+            Get.back();
+            Get.toNamed(AppRoutes.changePassword);
+          },
         },
-      },
-      {
-        "title": "Products",
-        "icon": Icons.production_quantity_limits,
-        "route": () {
-          Get.back();
-          Get.to(ProductView());
+        {
+          "title": "Products",
+          "icon": AppImages.products,
+          "route": () {
+            Get.back();
+            Get.toNamed(AppRoutes.products);
+          },
         },
-      },
-      {
-        "title": "Cart",
-        "icon": Icons.shopping_cart,
-        "route": () {
-          Get.back();
-          Get.to(CartView());
+        {
+          "title": "Cart",
+          "icon": AppImages.cart,
+          "route": () {
+            Get.back();
+            Get.toNamed(AppRoutes.cart);
+          },
         },
-      },
-      {
-        "title": "Logout",
-        "icon": Icons.logout,
-        "route": () {
-          _logout();
+
+        {
+          "title": "Orders",
+          "icon": AppImages.orders,
+          "route": () {
+            Get.back();
+            Get.toNamed(AppRoutes.orders);
+          },
         },
-      },
-    ];
+        {
+          "title": "Address",
+          "icon": AppImages.address,
+          "route": () {
+            Get.back();
+            Get.toNamed(AppRoutes.addresses);
+          },
+        },
+        {
+          "title": "Logout",
+          "icon": AppImages.logout,
+          "route": () {
+            _logout();
+          },
+        },
+      ];
+    } else {
+      navBarItems = [
+        {
+          "title": "Account Update",
+          "icon": AppImages.accountUpdate,
+          "route": () {
+            Get.back();
+            Get.toNamed(AppRoutes.accountUpdate);
+          },
+        },
+        {
+          "title": "Change Password",
+          "icon": AppImages.changePassword,
+          "route": () {
+            Get.back();
+            Get.toNamed(AppRoutes.changePassword);
+          },
+        },
+        {
+          "title": "Logout",
+          "icon": AppImages.logout,
+          "route": () {
+            _logout();
+          },
+        },
+      ];
+    }
+
     return Drawer(
       child: Container(
         decoration: BoxDecoration(
@@ -69,7 +118,7 @@ class _DrawerScreenState extends State<DrawerScreen> {
             end: Alignment.centerLeft,
             colors: <Color>[
               ColorPalette.lightSecondaryColor,
-             // ColorPalette.secondaryColor,
+              // ColorPalette.secondaryColor,
               ColorPalette.primaryColor,
             ],
           ),
@@ -158,7 +207,36 @@ class _DrawerScreenState extends State<DrawerScreen> {
     ).show();
   }
 
-  Widget navBarItem(context, Function route, IconData icon, String navTitle) {
+  // Widget navBarItem(context, Function route, IconData icon, String navTitle) {
+  //   return InkWell(
+  //     onTap: () {
+  //       route();
+  //     },
+  //     borderRadius: BorderRadius.circular(6),
+  //     child: Padding(
+  //       padding: const EdgeInsets.symmetric(horizontal: 10),
+  //       child: GestureDetector(
+  //         onTap: () {
+  //           route();
+  //         },
+  //         child: ListTile(
+  //           minLeadingWidth: 10,
+  //           minVerticalPadding: 0,
+  //           minTileHeight: MediaQuery.of(context).size.height * 0.06,
+  //           leading: Icon(icon, color: ColorPalette.whiteColor, size: 25),
+  //           title: UniversalText(
+  //             text: navTitle,
+  //             fontSize: 16,
+  //             overflow: TextOverflow.ellipsis,
+  //             color: ColorPalette.whiteColor,
+  //           ),
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
+
+  Widget navBarItem(context, Function route, String icon, String navTitle) {
     return InkWell(
       onTap: () {
         route();
@@ -174,7 +252,12 @@ class _DrawerScreenState extends State<DrawerScreen> {
             minLeadingWidth: 10,
             minVerticalPadding: 0,
             minTileHeight: MediaQuery.of(context).size.height * 0.06,
-            leading: Icon(icon, color: ColorPalette.whiteColor, size: 25),
+            leading: Image.asset(
+              icon,
+              height: Get.height * 0.05,
+              width: Get.width * 0.05,
+              color: ColorPalette.whiteColor,
+            ),
             title: UniversalText(
               text: navTitle,
               fontSize: 16,

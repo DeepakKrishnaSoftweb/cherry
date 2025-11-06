@@ -1,5 +1,6 @@
 import 'package:cherry/theme/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../../controllers/auth_controller.dart';
@@ -54,6 +55,10 @@ class SignInView extends StatelessWidget {
                             labelText: 'Phone Number',
                             hintText: 'Enter your phone number',
                             prefixIcon: Icons.phone,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(10),
+                            ],
                             keyboardType: TextInputType.phone,
                             onChanged: (value){
                               if(controller.isVerify.value == true){
@@ -67,9 +72,13 @@ class SignInView extends StatelessWidget {
                               SizedBox(height: Get.height * 0.02),
                               UniversalTextFormField(
                                 controller: controller.userPasswordController,
-                                labelText: 'Password',
-                                hintText: 'Enter your Password',
+                                labelText: 'MPIN',
+                                hintText: 'Enter your MPIN',
                                 prefixIcon: Icons.password,
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.digitsOnly,
+                                  LengthLimitingTextInputFormatter(4),
+                                ],
                                 keyboardType: TextInputType.visiblePassword,
                                 obscureRequired: true,
                                 obscureText: controller.obscureText,

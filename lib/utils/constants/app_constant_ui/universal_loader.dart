@@ -30,6 +30,32 @@ class UiConstants {
     );
   }
 
+  /// App dark Snack Bar
+  static snackBarDark({required String title, required String message,void Function(GetSnackBar)? onTap,Duration? duration}) {
+    return Get.snackbar(
+      title,
+      message,
+      snackPosition: SnackPosition.BOTTOM,
+      onTap: onTap,
+      backgroundColor: ColorPalette.primaryColor,
+      borderRadius: 20,
+      margin: const EdgeInsets.all(15),
+      colorText: Colors.white,
+      duration: duration ?? const Duration(seconds: 2),
+      isDismissible: true,
+      forwardAnimationCurve: Curves.easeOutBack,
+      titleText: UniversalText(
+        text: title,
+        fontSize: 18,
+        color: ColorPalette.whiteColor,
+      ),
+      messageText: UniversalText(
+        text: message,
+        fontSize: 16,color: ColorPalette.whiteColor,
+      ),
+    );
+  }
+
   /// App Error Snack Bar
   static errorSnackBar({required String title, required String message}) {
     return Get.snackbar(

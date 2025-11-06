@@ -2,11 +2,11 @@
 /// The base URL is the common prefix used in API endpoints.
 abstract final class BaseUrl {
   /// The base URL for the API requests.
-  static const String baseUrl = 'http://192.168.1.4:8080/api/';
+  static const String baseUrl = 'http://192.168.1.2:8080/api/';
   //static const String baseUrl = 'http://localhost:3000/api/v1/ecommerce/';
   //static const String baseUrl = 'https://garbhsanskar.krishnasoftweb.com/api/';
 
-  static String imageBaseUrl(String image) => 'http://192.168.1.4:8080/$image';
+  static String imageBaseUrl(String image) => 'http://192.168.1.2:8080/$image';
   //static String imageBaseUrl(String image) => 'http://localhost:3000/$image';
   //static String imageBaseUrl(String image) => 'https://garbhsanskar.krishnasoftweb.com/$image';
 }

@@ -2,9 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../controllers/product_controller.dart';
+import '../../models/product_model.dart';
 import '../../theme/app_colors.dart';
+import '../../utils/api/api_base_path.dart';
 import '../../utils/constants/app_constant_ui/universal_appbar.dart';
+import '../../utils/constants/app_constant_ui/universal_loader.dart';
 import '../../utils/constants/app_constant_ui/universal_text.dart';
+import '../cart/cart_view.dart';
 
 class ProductView extends StatelessWidget {
   const ProductView({super.key});
@@ -18,31 +22,72 @@ class ProductView extends StatelessWidget {
           backgroundColor: ColorPalette.greenish,
           appBar: CustomLeadingAppBar(
             appBarTitle: "Quick Shop",
-            actionWidget1: IconButton(
-              onPressed: () {},
-              icon: Icon(Icons.shopping_cart, color: ColorPalette.whiteColor,size: 30),
+            actionWidget1: Stack(
+              alignment: Alignment.topRight,
+              children: [
+                IconButton(
+                  onPressed: () {
+                    Get.to(CartView());
+                  },
+                  icon: Icon(
+                    Icons.shopping_cart,
+                    color: ColorPalette.whiteColor,
+                    size: 30,
+                  ),
+                ),
+                if (controller.cartCount.value > 0)
+                  Positioned(
+                    right: 4,
+                    top: -2,
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: const BoxDecoration(
+                        color: Colors.red,
+                        shape: BoxShape.circle,
+                      ),
+                      constraints: const BoxConstraints(
+                        minWidth: 20,
+                        minHeight: 20,
+                      ),
+                      child: Center(
+                        child: Text(
+                          '${controller.cartCount.value}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
-          body: Column(
-            children: [
-              Expanded(
-                child: GridView.builder(
+          body: RefreshIndicator(
+            onRefresh: controller.pullToRefresh,
+            backgroundColor: ColorPalette.secondaryColor,
+            color: ColorPalette.whiteColor,
+            child: Stack(
+              children: [
+                GridView.builder(
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2, // 2 items per row
                     // crossAxisSpacing: 12,
                     // mainAxisSpacing: 12,
-                    childAspectRatio: 0.8, // controls card height
+                    childAspectRatio: 0.75, // controls card height
                   ),
-                  itemCount: controller.productList.length,
+                  itemCount: controller.products.length,
                   itemBuilder: (context, index) {
                     return ProductCard(
-                      product: controller.productList[index],
+                      product: controller.products[index],
                       controller: controller,
                     );
                   },
                 ),
-              ),
-            ],
+                if (controller.isLoading.value == true) UiConstants.appLoader(),
+              ],
+            ),
           ),
         );
       },
@@ -51,7 +96,7 @@ class ProductView extends StatelessWidget {
 }
 
 class ProductCard extends StatelessWidget {
-  Product product;
+  Products product;
   ProductController controller;
 
   ProductCard({super.key, required this.product, required this.controller});
@@ -75,32 +120,23 @@ class ProductCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-            child: Image.asset(
-              product.image,
-              height: 120,
-              width: double.infinity,
-              fit: BoxFit.fill,
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                UniversalText(
-                  text: product.name,
-                  fontSize: 16,
-                  color: ColorPalette.primaryColor,
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+                child: Image.network(
+                  BaseUrl.imageBaseUrl(product.productImage.toString()),
+                  height: 120,
+                  width: double.infinity,
+                  fit: BoxFit.fill,
                 ),
-                UniversalText(
-                  text: product.price,
-                  fontSize: 14,
-                  color: ColorPalette.primaryColor,
-                ),
-                SizedBox(height: Get.height * 0.01),
-                product.cartNumber == 0
+              ),
+              Positioned(
+                bottom: -12,
+                left: 0,
+                right: 5,
+                child: product.noOfKatta == 0
                     ? Align(
                         alignment: Alignment.centerRight,
                         child: Container(
@@ -120,10 +156,26 @@ class ProductCard extends StatelessWidget {
                               ),
                             ],
                           ),
-                          child: UniversalText(
-                            text: "Add to Cart",
-                            fontSize: 15,
-                            color: ColorPalette.whiteColor,
+                          child: GestureDetector(
+                            onTap: () {
+                              if (product.kattatypeId == 0) {
+                                UiConstants.snackBarDark(
+                                  title: 'Info!',
+                                  message: "Please select katta size first...",
+                                );
+                              } else {
+                                controller.cartUpdate(
+                                  productId: product.id.toString(),
+                                  kattaTypeId: product.kattatypeId.toString(),
+                                  action: "increment",
+                                );
+                              }
+                            },
+                            child: UniversalText(
+                              text: "Add to Cart",
+                              fontSize: 15,
+                              color: ColorPalette.whiteColor,
+                            ),
                           ),
                         ),
                       )
@@ -148,14 +200,20 @@ class ProductCard extends StatelessWidget {
                             children: [
                               _buildActionButton(
                                 icon: Icons.remove,
-                                onPressed: () {},
+                                onPressed: () {
+                                  controller.cartUpdate(
+                                    productId: product.id.toString(),
+                                    kattaTypeId: product.kattatypeId.toString(),
+                                    action: "decrement",
+                                  );
+                                },
                               ),
                               Padding(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 16.0,
                                 ),
                                 child: Text(
-                                  '20',
+                                  product.noOfKatta.toString(),
                                   style: const TextStyle(
                                     fontSize: 20,
                                     fontWeight: FontWeight.bold,
@@ -165,12 +223,84 @@ class ProductCard extends StatelessWidget {
                               ),
                               _buildActionButton(
                                 icon: Icons.add,
-                                onPressed: () {},
+                                onPressed: () {
+                                  controller.cartUpdate(
+                                    productId: product.id.toString(),
+                                    kattaTypeId: product.kattatypeId.toString(),
+                                    action: "increment",
+                                  );
+                                },
                               ),
                             ],
                           ),
                         ),
                       ),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(height: Get.height * 0.01),
+                UniversalText(
+                  text: product.productName.toString(),
+                  fontSize: 16,
+                  color: ColorPalette.primaryColor,
+                ),
+                SizedBox(height: Get.height * 0.01),
+                Container(
+                  height: Get.height * 0.04,
+                  width: Get.width * 0.3,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Container(
+                    alignment: Alignment.centerLeft,
+                    decoration: BoxDecoration(
+                      border: Border.all(color: ColorPalette.primaryColor),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: DropdownButton(
+                      borderRadius: BorderRadius.circular(15),
+                      padding: const EdgeInsets.only(left: 5),
+                      icon: const Icon(Icons.keyboard_arrow_down),
+                      isExpanded: true,
+                      underline: const SizedBox(),
+                      value: product.kattatypeId != 0
+                          ? product.kattatypeId
+                          : null,
+                      hint: UniversalText(
+                        text: "Select Type",
+                        fontSize: 12,
+                        color: ColorPalette.primaryColor,
+                      ),
+                      items: controller.kattaTypes
+                          .map(
+                            (element) => DropdownMenuItem(
+                              value: element.id,
+                              child: UniversalText(
+                                text: element.kattaType.toString(),
+                                fontSize: 12,
+                                color: ColorPalette.primaryColor,
+                              ),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (value) {
+                        if (value != null) {
+                          product.kattatypeId = value;
+                          controller.kattaTypeUpdate(
+                            productId: product.id.toString(),
+                            kattaTypeId: product.kattatypeId.toString(),
+                          );
+                        }
+                        //controller.changeDropdown(value);
+                      },
+                    ),
+                  ),
+                ),
               ],
             ),
           ),

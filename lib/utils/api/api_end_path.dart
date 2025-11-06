@@ -7,8 +7,103 @@ abstract final class ApiEndPoint {
   static const String requestOtp = 'request-otp';
 
   /// Verify OTP
-  static const String veriryOtp = 'verify-otp';
+  static const String verifyOtp = 'verify-otp';
 
   /// Set Password
   static const String setPassword = 'setpassword';
+
+  /// Change Password
+  static const String changePassword = 'change-password';
+
+  /// Account Update
+  static const String profileUpdate = 'profile-update';
+
+  /// Bill List
+  static const String billList = 'bill-list';
+
+  /// Party List
+  static const String partyList = 'party-list';
+
+  /// Bill by id
+  static String billById(String billId) => 'bill-view/$billId';
+
+  /// Bills by party id
+  static String billsByPartyId(String partyId) => 'party-bill-list/$partyId';
+
+  /// Transaction
+  static String transaction(String billId) => 'payment-list/$billId';
+
+  /// Products
+  static const String products = 'product-list';
+
+  /// Broker Product List By Party Id
+  static String productsByPartyId(String partyId) => 'product-list/$partyId';
+
+  /// Cart
+  static const String cart = 'cart-list';
+
+  /// Broker Cart List By Party Id
+  static String cartByPartyId(String partyId) => 'cart-list/$partyId';
+
+  /// Cart Update
+  static const String cartUpdate = 'cart-update';
+
+  /// Cart Update KattaType
+  static const String cartUpdateKattaType = 'cart-update-kattatype';
+
+  /// Place Order
+  static const String placeOrder = 'order-place';
+
+  /// Payment comment
+  static const String paymentComment = 'payment-create';
+
+  /// Bill PDF
+  static String billPdf(String billId) => 'bill-pdf/$billId';
+
+  /// Orders List
+  static const String orderList = 'order-list';
+
+  /// Order Status Update
+  static const String orderStatusUpdate = 'party-order-status-update';
+
+  /// Order by id
+  static String orderById(String billId) => 'order-view/$billId';
+
+  /// Order by id
+  static String cancelOrder(String orderId) => 'order-cancel/$orderId';
+
+  /// Address List
+  static const String addressList = 'party-addresses';
+
+  static String addressListById(String addressId) => 'party-addresses/$addressId';
+
+  /// Add Address
+  static const String addAddress = 'party-addresses-add';
+
+  /// Set Default
+  static const String setDefault = 'party-addresses-default';
+
+  /// State
+  static const String states = 'states';
+
+  /// Update Address
+  static String updateAddress(String addressId) => 'party-addresses-update/$addressId';
+
+  /// Delete Address
+  static String deleteAddress(String addressId) => 'party-addresses-delete/$addressId';
+
+  /// Address by id
+  static String addressById(String addressId) => 'party-addresses-show/$addressId';
+
+  /// Broker Party Order List
+  static String partyOrderList(String orderId) => 'party-order-list/$orderId';
+
+  /// Bill Chat
+  static String billChat(String billId) => 'bill-chats/$billId';
+
+  /// Post Chat
+  static const String addChat = 'bill-chats';
+
+  /// Delete Chat
+  static const String deleteChat = 'delete-chats';
 }

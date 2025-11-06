@@ -14,3 +14,10 @@ abstract final class AppStrings {
   AppStrings._();
   static const String appName = 'Cherry';
 }
+
+extension StringCasingExtension on String {
+  String capitalize() {
+    if (isEmpty) return this;
+    return this[0].toUpperCase() + substring(1);
+  }
+}

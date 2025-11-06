@@ -27,8 +27,32 @@ class Storage {
     box.write('userRole', value);
   }
 
+  void userImage(String value) {
+    box.write('userImage', value);
+  }
+
   void userProfile(String value) {
     box.write('userProfile', value);
+  }
+
+  void billId(String value) {
+    box.write('billId', value);
+  }
+
+  void partyId(String value) {
+    box.write('partyId', value);
+  }
+
+  void orderId(String value) {
+    box.write('orderId', value);
+  }
+
+  void addressId(String value) {
+    box.write('addressId', value);
+  }
+
+  void brokerId(String value) {
+    box.write('brokerId', value);
   }
 
   void setDeviceToken(String value) => box.write('deviceToken', value);

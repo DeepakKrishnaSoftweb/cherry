@@ -1,5 +1,6 @@
 import 'package:cherry/theme/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../../controllers/auth_controller.dart';
@@ -38,33 +39,59 @@ class CreatePasswordView extends StatelessWidget {
                             ),
                             SizedBox(height: size.height * 0.05),
                             const UniversalText(
-                              text: 'Create Password',
+                              text: 'Create New Security MPIN',
                               fontSize: 26,
                               color: ColorPalette.primaryColor,
                             ),
                             const UniversalText(
-                              text: "Instantly create strong and secure passwords to keep your account safe",
+                              text: "Please enter your new 4 digit MPIN",
                               fontSize: 16,
                               color: ColorPalette.lightSecondaryColor,
                             ),
-                            SizedBox(height: size.height * 0.06),
+                            SizedBox(height: size.height * 0.03),
                             UniversalTextFormField(
                               controller: controller.setPasswordController,
-                              labelText: 'Password',
-                              hintText: 'Enter your Password',
+                              labelText: 'MPIN',
+                              hintText: '4 digit security MPIN',
                               prefixIcon: Icons.password,
                               keyboardType: TextInputType.visiblePassword,
                               obscureRequired: true,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                                LengthLimitingTextInputFormatter(4),
+                              ],
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return 'Please enter a MPIN';
+                                }
+                                if (value.length > 5) {
+                                  return 'MPIN must be exactly 4 digits';
+                                }
+                                return null; // Return null if the input is valid
+                              },
                               obscureText: controller.obscureText,
                               onObscureToggle: controller.obscureChange,
                             ),
                             SizedBox(height: size.height * 0.02),
                             UniversalTextFormField(
                               controller: controller.confirmPasswordController,
-                              labelText: 'Confirm Password',
-                              hintText: 'Enter your confirm Password',
+                              labelText: 'Confirm MPIN',
+                              hintText: 'Confirm 4 digits security MPIN',
                               prefixIcon: Icons.password,
                               keyboardType: TextInputType.visiblePassword,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                                LengthLimitingTextInputFormatter(4),
+                              ],
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return 'Please enter a confirm MPIN';
+                                }
+                                if (value.length > 5) {
+                                  return 'Confirm MPIN must be exactly 4 digits';
+                                }
+                                return null; // Return null if the input is valid
+                              },
                               obscureRequired: true,
                               obscureText: controller.obscureConfirmText,
                               onObscureToggle: controller.obscureConfirmChange,

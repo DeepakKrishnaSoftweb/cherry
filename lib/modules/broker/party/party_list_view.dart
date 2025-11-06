@@ -1,10 +1,14 @@
-import 'package:cherry/modules/broker/party/party_transaction_view.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../controllers/party_controller.dart';
+import '../../../routes/app_routes.dart';
 import '../../../theme/app_colors.dart';
+import '../../../utils/api/api_base_path.dart';
+import '../../../utils/constants/app_constant_ui/universal_appbar.dart';
+import '../../../utils/constants/app_constant_ui/universal_loader.dart';
 import '../../../utils/constants/app_constant_ui/universal_text.dart';
+import '../../../utils/constants/app_constants/app_strings.dart';
 import '../../drawer/drawer_view.dart';
 
 class PartyListView extends StatelessWidget {
@@ -18,100 +22,106 @@ class PartyListView extends StatelessWidget {
       () => Scaffold(
         key: controller.scaffoldKey,
         drawer: const DrawerScreen(),
-        appBar: AppBar(
-          elevation: 5,
-          automaticallyImplyLeading: false,
-          title: UniversalText(
-            text: "Parties (${controller.parties.length})",
-            fontSize: 22,
-            color: ColorPalette.whiteColor,
-          ),
+        backgroundColor: ColorPalette.greenish,
+        appBar: CustomAppBar(
+          appBarTitle: "Parties (${controller.partyList.length})",
           leading: IconButton(
             onPressed: () => controller.scaffoldKey.currentState!.openDrawer(),
             icon: Icon(Icons.menu, color: ColorPalette.whiteColor, size: 30),
           ),
-          flexibleSpace: Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.centerRight,
-                end: Alignment.centerLeft,
-                colors: <Color>[
-                  ColorPalette.lightSecondaryColor,
-                  ColorPalette.secondaryColor,
-                  ColorPalette.primaryColor,
-                ],
-              ),
-            ),
-          ),
         ),
-        body: ListView.builder(
-          itemCount: controller.parties.length,
-          itemBuilder: (context, index) {
-            final party = controller.parties[index];
-            return GestureDetector(
-              onTap: () {
-                Get.to(
-                  PartyTransactionView(),
-                  arguments: {"partyName": party.partyName},
-                );
-              },
-              child: Card(
-                margin: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [Color(0xFF00cc69), Color(0xFF00331a)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: Row(
-                      // mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        CircleAvatar(
-                          backgroundColor: ColorPalette.whiteColor,
-                          child: UniversalText(
-                            text: party.partyName[0],
-                            fontSize: 20,
-                            color: ColorPalette.primaryColor,
+        body: Stack(
+          children: [
+            controller.partyList.isNotEmpty
+                ? RefreshIndicator(
+                    onRefresh: controller.pullToRefresh,
+                    backgroundColor: ColorPalette.secondaryColor,
+                    color: ColorPalette.whiteColor,
+                    child: ListView.builder(
+                      itemCount: controller.partyList.length,
+                      itemBuilder: (context, index) {
+                        final party = controller.partyList[index];
+                        return Card(
+                          margin: EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
                           ),
-                        ),
-                        SizedBox(width: Get.width * 0.05),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              UniversalText(
-                                text: party.partyName,
-                                fontSize: 18,
-                                color: ColorPalette.whiteColor,
-                              ),
-                              UniversalText(
-                                text: "${party.phoneNumber}\n${party.email}",
-                                fontSize: 16,
-                                color: ColorPalette.whiteColor,
-                              ),
-                            ],
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
                           ),
-                        ),
-                        Icon(
-                          Icons.arrow_circle_right_rounded,
-                          size: 30,
-                          color: ColorPalette.whiteColor,
-                        ),
-                      ],
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: ColorPalette.whiteColor,
+                              // gradient: LinearGradient(
+                              //   colors: [Color(0xFF00cc69), Color(0xFF00331a)],
+                              //   begin: Alignment.topLeft,
+                              //   end: Alignment.bottomRight,
+                              // ),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Row(
+                                // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  CircleAvatar(
+                                    backgroundColor: ColorPalette.primaryColor,
+                                    child: UniversalText(
+                                      text: party.name![0],
+                                      fontSize: 20,
+                                      color: ColorPalette.whiteColor,
+                                    ),
+                                  ),
+                                  SizedBox(width: Get.width * 0.05),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        UniversalText(
+                                          text: party.name.toString(),
+                                          fontSize: 18,
+                                          color: ColorPalette.primaryColor,
+                                        ),
+                                        UniversalText(
+                                          text:
+                                              "${party.mobile}\n${party.email}",
+                                          fontSize: 16,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  GestureDetector(
+                                    onTap: () {
+                                      controller.showActions(
+                                        context,
+                                        party.id,
+                                        party.name,
+                                      );
+                                    },
+                                    child: Icon(
+                                      Icons.more_vert,
+                                      size: 30,
+                                      color: ColorPalette.primaryColor,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  )
+                : Center(
+                    child: UniversalText(
+                      text: controller.isLoading.value ? "" : "No Party Found",
+                      fontSize: 22,
+                      color: ColorPalette.primaryColor,
                     ),
                   ),
-                ),
-              ),
-            );
-          },
+            if (controller.isLoading.value == true) UiConstants.appLoader(),
+          ],
         ),
       ),
     );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../theme/app_colors.dart';
 
@@ -46,6 +47,8 @@ class UniversalTextFormField extends StatelessWidget {
 
   final EdgeInsetsGeometry? contentPadding;
 
+  final List<TextInputFormatter>? inputFormatters;
+
   /// The maximum number of lines for the text field to grow.
   /// If null, it defaults to 1. Set to null for unlimited lines.
   final int? maxLines;
@@ -76,7 +79,7 @@ class UniversalTextFormField extends StatelessWidget {
       this.maxLines = 1, // Default to single line
       this.minLines = 1, // Default to single line
       this.validator,
-      this.onChanged})
+      this.onChanged,this.inputFormatters})
       : super(key: fieldKey); // Use fieldKey as the widget's key
 
   @override
@@ -94,6 +97,7 @@ class UniversalTextFormField extends StatelessWidget {
           .textTheme
           .bodyLarge!
           .copyWith(color: ColorPalette.primaryColor),
+      inputFormatters :inputFormatters,
       decoration: InputDecoration(
         labelText: labelText,
         hintText: hintText,

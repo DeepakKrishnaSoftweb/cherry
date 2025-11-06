@@ -31,8 +31,9 @@ class User {
   String? mobile;
   bool? isVerified;
   String? role;
+  String? image;
 
-  User({this.name, this.email, this.mobile, this.isVerified, this.role});
+  User({this.name, this.email, this.mobile, this.isVerified, this.role,this.image});
 
   User.fromJson(Map<String, dynamic> json) {
     name = json['name'];
@@ -40,6 +41,7 @@ class User {
     mobile = json['mobile'];
     isVerified = json['is_verified'];
     role = json['role'];
+    image = json['image'];
   }
 
   Map<String, dynamic> toJson() {
@@ -49,6 +51,7 @@ class User {
     data['mobile'] = mobile;
     data['is_verified'] = isVerified;
     data['role'] = role;
+    data['image'] = image;
     return data;
   }
 }

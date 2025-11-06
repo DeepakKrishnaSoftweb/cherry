@@ -1,80 +1,302 @@
+import 'dart:developer';
+
+import 'package:cherry/controllers/address_controller.dart';
+import 'package:cherry/controllers/product_controller.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:multiple_result/multiple_result.dart';
+
+import '../models/address_model.dart';
+import '../models/cart_model.dart';
+import '../models/message_model.dart';
+import '../routes/app_routes.dart';
+import '../services/api_service.dart';
+import '../utils/constants/app_constant_ui/universal_loader.dart';
+import '../utils/constants/app_constants/app_strings.dart';
+
+enum DeliveryMode { self, transport }
 
 class CartController extends GetxController {
-  // Reactive list to hold the cart items
-  final RxList<CartItemModel> cartItems = <CartItemModel>[
-    CartItemModel(
-      id: "1",
-      name: "Masoor Dal",
-      image: "assets/images/offline_image/masoor-Dal.png",
-      price: "1400",
-      pricePerKatta : "1400/10 katta",
-      cartNumber: 1,
-    ),
-    CartItemModel(
-      id: "2",
-      name: "Moong Dal",
-      image: "assets/images/offline_image/mung-dal.png",
-      price: "1200",
-      pricePerKatta : "1200/10 katta",
-      cartNumber: 1,
-    ),
-    CartItemModel(
-      id: "3",
-      name: "Toor Dal",
-      image: "assets/images/offline_image/toor_dal.webp",
-      price: "1050",
-      pricePerKatta : "1050/10 katta",
-      cartNumber: 1,
-    ),
-  ].obs;
+  RxBool isLoading = false.obs;
+  RxList<Cart> carts = <Cart>[].obs;
+  RxDouble cartTotal = 0.0.obs;
+  ProductController productController = Get.put(ProductController());
+  AddressController addressController = Get.put(AddressController());
+  Rx<DeliveryMode> selectedMode = DeliveryMode.self.obs;
+  RxString defaultAddress = "".obs;
+  final transportController = TextEditingController();
+  RxList<Address> addressList = <Address>[].obs;
 
-  RxDouble get subtotal => cartItems.fold(0.0.obs, (sum, item) {
-    final price = double.tryParse(item.price) ?? 0.0;
-    return (sum.value + (price * item.cartNumber)).obs;
-  });
-
-  RxInt get totalItems {
-    int total = cartItems.fold(0, (sum, item) => sum + item.cartNumber);
-    return total.obs;
+  @override
+  void onInit() {
+    super.onInit();
+    cart();
+    addressController.addresses().then((_) {
+      selectedModeChange();
+    });
   }
 
-  // Business logic to update quantity
-  void updateItemQuantity(String itemId, int newQuantity) {
-    final item = cartItems.firstWhereOrNull((i) => i.id == itemId);
-    if (item != null && newQuantity >= 1) {
-      item.cartNumber = newQuantity;
-      cartItems.refresh();
+  selectedModeChange() {
+    if (addressController.addressList.isEmpty &&
+        box.read("userRole") == "broker") {
+      selectedMode.value = DeliveryMode.transport;
     }
+
+    update();
   }
 
-  void incrementQuantity(CartItemModel item) {
-    item.cartNumber++;
-    cartItems.refresh();
-  }
+  /// Cart
+  Future<void> cart() async {
+    isLoading.value = true;
 
-  void decrementQuantity(CartItemModel item) {
-    if (item.cartNumber > 1) {
-      item.cartNumber--;
-      cartItems.refresh();
+    final Result<CartData, MessageModel> data;
+    if (box.read("userRole") == "party") {
+      data = await ApiClient.cartList();
+    } else {
+      data = await ApiClient.cartListByPartyId(box.read("partyId"));
     }
+
+    data.when(
+      (data) {
+        carts.value = data.cart!;
+        if (carts.isNotEmpty && data.defaultAddress != null) {
+          if (data.defaultAddress!.addressType == "transport") {
+            defaultAddress.value = "${data.defaultAddress!.addressOne}.";
+          } else {
+            defaultAddress.value =
+                "${data.defaultAddress!.addressOne}, ${data.defaultAddress!.addressTwo}, ${data.defaultAddress!.city}, ${data.defaultAddress!.state}, ${data.defaultAddress!.country}, ${data.defaultAddress!.pincode}.";
+          }
+        }
+
+        double total = carts.fold(0.0, (sum, item) {
+          final price = double.tryParse(item.price.toString()) ?? 0.0;
+          final quantity = item.noOfKatta ?? 0;
+          final kattaSize = item.kattatypeValue ?? 0;
+          return sum + (price * quantity * kattaSize);
+        });
+
+        cartTotal.value = total;
+        productController.product();
+        isLoading.value = false;
+        update();
+      },
+      (error) {
+        UiConstants.errorSnackBar(
+          title: 'Error!',
+          message: error.message.toString(),
+        );
+      },
+    );
   }
-}
 
-class CartItemModel {
-   String id;
-   String name;
-   String image;
-   String price;
-   String pricePerKatta;
-   int cartNumber;
+  /// Cart Without loading
+  Future<void> cartNoLoading() async {
+    // isLoading.value = true;
+    final Result<CartData, MessageModel> data;
+    if (box.read("userRole") == "party") {
+      data = await ApiClient.cartList();
+    } else {
+      data = await ApiClient.cartListByPartyId(box.read("partyId"));
+    }
 
-  CartItemModel({
-    required this.id,
-    required this.name,
-    required this.image,
-    required this.price,
-    required this.cartNumber,
-    required this.pricePerKatta,
-  });
+    data.when(
+      (data) {
+        carts.value = data.cart!;
+        double total = carts.fold(0.0, (sum, item) {
+          final price = double.tryParse(item.price.toString()) ?? 0.0;
+          final quantity = item.noOfKatta ?? 0;
+          final kattaSize = item.kattatypeValue ?? 0;
+          return sum + (price * quantity * kattaSize);
+        });
+
+        cartTotal.value = total;
+        productController.product();
+        // isLoading.value = false;
+        update();
+      },
+      (error) {
+        UiConstants.errorSnackBar(
+          title: 'Error!',
+          message: error.message.toString(),
+        );
+      },
+    );
+  }
+
+  /// Cart update
+  Future<void> cartUpdate({
+    required String productId,
+    required String kattaTypeId,
+    required String action,
+  }) async {
+    update();
+    final Map<String, dynamic> payload;
+    if (box.read("userRole") == "party") {
+      payload = {
+        "product_id": productId,
+        "kattatype_id": kattaTypeId,
+        "action": action,
+      };
+    } else {
+      payload = {
+        "product_id": productId,
+        "kattatype_id": kattaTypeId,
+        "action": action,
+        "party_id": box.read("partyId"),
+      };
+    }
+
+    log('Payload : $payload');
+    final Result<bool, MessageModel> data = await ApiClient.cartUpdate(payload);
+    data.when(
+      (data) {
+        cartNoLoading();
+      },
+      (error) {
+        UiConstants.errorSnackBar(
+          title: 'Error!',
+          message: error.message.toString(),
+        );
+        isLoading.value = false;
+        update();
+      },
+    );
+  }
+
+  /// Place Order
+  Future<void> placeOrder() async {
+    if (selectedMode.value == DeliveryMode.transport) {
+      if (!transportValidate()) return;
+    }
+
+    isLoading.value = true;
+    update();
+    final Map<String, dynamic> payload;
+    if (box.read("userRole") == "party") {
+      payload = {
+        "address_type": selectedMode.value == DeliveryMode.self
+            ? "self"
+            : "transport",
+        "order_address": selectedMode.value == DeliveryMode.self
+            ? ""
+            : transportController.text,
+      };
+    } else {
+      payload = {
+        "address_type": selectedMode.value == DeliveryMode.self
+            ? "self"
+            : "transport",
+        "order_address": selectedMode.value == DeliveryMode.self
+            ? ""
+            : transportController.text,
+        "party_id": box.read("partyId"),
+      };
+    }
+
+    print("Payload : $payload");
+
+    final Result<bool, MessageModel> data = await ApiClient.placeOrder(payload);
+    data.when(
+      (data) async {
+        isLoading.value = false;
+        update();
+        final Map<String, dynamic> payload;
+        if (selectedMode.value == DeliveryMode.transport) {
+          if (box.read("userRole") == "party") {
+            payload = {
+              "address_one": transportController.text,
+              "address_type": "transport",
+              "is_default": "no",
+            };
+          } else {
+            payload = {
+              "address_one": transportController.text,
+              "address_type": "transport",
+              "is_default": "no",
+              "party_id": box.read("partyId"),
+            };
+          }
+
+          log('Payload : $payload');
+          await ApiClient.addAddress(payload);
+        }
+
+        if (box.read("userRole") == "party") {
+          Get.offAllNamed(
+            AppRoutes.orders,
+            predicate: (route) {
+              return route.settings.name == AppRoutes.home;
+            },
+          );
+        } else {
+          Get.offAllNamed(
+            AppRoutes.brokerOrdersView,
+            predicate: (route) {
+              return route.settings.name == AppRoutes.parties;
+            },
+          );
+        }
+
+        // Get.offNamedUntil(AppRoutes.home, (route) => false);
+      },
+      (error) {
+        UiConstants.errorSnackBar(
+          title: 'Error!',
+          message: error.message.toString(),
+        );
+        isLoading.value = false;
+        update();
+      },
+    );
+  }
+
+  /// Set Default
+  Future<void> setDefaultAddress(String id) async {
+    isLoading.value = true;
+
+    final Map<String, dynamic> payload;
+    if (box.read("userRole") == "party") {
+      payload = {"address_id": id, "is_default": "yes"};
+    } else {
+      payload = {
+        "address_id": id,
+        "is_default": "yes",
+        "party_id": box.read("partyId"),
+      };
+    }
+
+    final Result<bool, MessageModel> data = await ApiClient.setDefault(payload);
+    data.when(
+      (data) {
+        Get.back();
+        cart();
+        addressController.addresses();
+
+        isLoading.value = false;
+        update();
+      },
+      (error) {
+        UiConstants.errorSnackBar(
+          title: 'Error!',
+          message: error.message.toString(),
+        );
+      },
+    );
+  }
+
+  /// Refresh
+  Future pullToRefresh() async {
+    cart();
+  }
+
+  bool transportValidate() {
+    if (transportController.text.isEmpty) {
+      UiConstants.snackBar(
+        title: 'Alert!',
+        message: 'Please enter transport address',
+      );
+      return false;
+    }
+    return true;
+  }
 }

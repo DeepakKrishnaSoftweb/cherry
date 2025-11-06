@@ -21,7 +21,7 @@ version: 1.0.0+1
 environment:
   sdk: ^3.9.2
 
-# Dependencies specify other packages that your package needs in order to work.
+# Dependencies specify other packages that your package needs in orders to work.
 # To automatically upgrade your package dependencies to the latest versions
 # consider running `flutter pub upgrade --major-versions`. Alternatively,
 # dependencies can be manually updated by changing the version numbers below to
@@ -62,14 +62,53 @@ dependencies:
   file_picker: ^10.3.3
 
   # -- Firebase
-  firebase_core:
+  firebase_core: ^4.2.0
   firebase_messaging:
   flutter_local_notifications:
 
+  # -- Record audio and player
   record: ^6.1.1
   audioplayers: ^6.0.0
+
+  # -- Path provider
   path_provider: ^2.1.3
+
+  # -- Toggle Switch
   animated_toggle_switch: ^0.8.5
+
+  # -- Url launcher
+  url_launcher: ^6.3.2
+
+  # -- Image Picker
+  image_picker: ^1.2.0
+
+  # -- Intl
+  intl: ^0.20.2
+
+  # -- Path
+  path: ^1.9.1
+
+  # -- Http Parser
+  http_parser: ^4.1.2
+
+  # -- Cached network image
+  cached_network_image: ^3.4.1
+
+  # -- Open file
+  open_filex:
+
+  # -- Permission
+  permission_handler:
+
+  # -- State and city picker
+  csc_picker_plus: ^0.0.3
+
+  # -- Slide to action
+  slide_to_act: ^2.0.2
+  photo_view:
+
+  # -- Network connectivity
+  connectivity_plus:
 
 dev_dependencies:
   flutter_test:
