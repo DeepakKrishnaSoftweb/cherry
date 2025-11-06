@@ -29,8 +29,8 @@ class MyApp extends StatelessWidget {
     return GetMaterialApp(
       title: AppStrings.appName,
       debugShowCheckedModeBanner: false,
-      darkTheme: ThemeColor.lightThemeData,
       theme: ThemeColor.lightThemeData,
+      darkTheme: ThemeColor.lightThemeData,
       themeMode: ThemeMode.system,
       initialRoute: AppPages.initial,
       getPages: AppPages.pages,
