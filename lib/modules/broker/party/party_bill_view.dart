@@ -235,7 +235,7 @@ class PartyBillView extends StatelessWidget {
                                 SizedBox(width: Get.width * 0.02),
                                 GestureDetector(
                                   onTap: () {
-                                    storage.billId(item.id.toString());
+                                    storage.chatId(item.id.toString());
                                     storage.brokerId(box.read('partyId'));
                                     Get.toNamed(
                                       AppRoutes.chat,

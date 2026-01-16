@@ -5,6 +5,7 @@ import '../bindings/address_binding.dart';
 import '../bindings/auth_binding.dart';
 import '../bindings/bill_binding.dart';
 import '../bindings/cart_binding.dart';
+import '../bindings/categories_binding.dart';
 import '../bindings/home_binding.dart';
 import '../bindings/order_binding.dart';
 import '../bindings/order_details_binding.dart';
@@ -24,6 +25,7 @@ import '../modules/bill_comment/add_comment_view.dart';
 import '../modules/broker/party/party_bill_view.dart';
 import '../modules/broker/party/party_list_view.dart';
 import '../modules/cart/cart_view.dart';
+import '../modules/category/categories_view.dart';
 import '../modules/chat/chat_view.dart';
 import '../modules/orders/broker_order/broker_order_view.dart';
 import '../modules/orders/order_details_view.dart';
@@ -138,6 +140,11 @@ class AppPages {
       name: AppRoutes.chat,
       page: () => ChatView(),
       binding: ChatBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.categories,
+      page: () => CategoriesView(),
+      binding: CategoriesBinding(),
     ),
   ];
 }

@@ -1,7 +1,6 @@
 import 'dart:developer';
 
 import 'package:cherry/controllers/address_controller.dart';
-import 'package:cherry/controllers/product_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:multiple_result/multiple_result.dart';
@@ -13,6 +12,7 @@ import '../routes/app_routes.dart';
 import '../services/api_service.dart';
 import '../utils/constants/app_constant_ui/universal_loader.dart';
 import '../utils/constants/app_constants/app_strings.dart';
+import 'categories_controller.dart';
 
 enum DeliveryMode { self, transport }
 
@@ -20,7 +20,9 @@ class CartController extends GetxController {
   RxBool isLoading = false.obs;
   RxList<Cart> carts = <Cart>[].obs;
   RxDouble cartTotal = 0.0.obs;
-  ProductController productController = Get.put(ProductController());
+
+  //ProductController productController = Get.put(ProductController());
+  CategoriesController categoriesController = Get.put(CategoriesController());
   AddressController addressController = Get.put(AddressController());
   Rx<DeliveryMode> selectedMode = DeliveryMode.self.obs;
   RxString defaultAddress = "".obs;
@@ -76,7 +78,11 @@ class CartController extends GetxController {
         });
 
         cartTotal.value = total;
-        productController.product();
+        if (categoriesController.selectedCategory.value == "") {
+          categoriesController.recommendedProduct();
+        } else {
+          categoriesController.product();
+        }
         isLoading.value = false;
         update();
       },
@@ -110,7 +116,11 @@ class CartController extends GetxController {
         });
 
         cartTotal.value = total;
-        productController.product();
+        if (categoriesController.selectedCategory.value == "") {
+          categoriesController.recommendedProduct();
+        } else {
+          categoriesController.product();
+        }
         // isLoading.value = false;
         update();
       },
@@ -125,43 +135,120 @@ class CartController extends GetxController {
 
   /// Cart update
   Future<void> cartUpdate({
-    required String productId,
+    required int productId,
     required String kattaTypeId,
     required String action,
   }) async {
-    update();
-    final Map<String, dynamic> payload;
-    if (box.read("userRole") == "party") {
-      payload = {
-        "product_id": productId,
-        "kattatype_id": kattaTypeId,
-        "action": action,
-      };
-    } else {
-      payload = {
-        "product_id": productId,
-        "kattatype_id": kattaTypeId,
-        "action": action,
-        "party_id": box.read("partyId"),
-      };
-    }
+    final index = carts.indexWhere((p) => p.productId == productId);
+    if (index == -1) return;
 
-    log('Payload : $payload');
-    final Result<bool, MessageModel> data = await ApiClient.cartUpdate(payload);
-    data.when(
-      (data) {
-        cartNoLoading();
+    final product = carts[index];
+    final int oldQty = product.noOfKatta ?? 0;
+
+    Cart? removedProduct;
+
+    /// local update
+    if (action == "increment") {
+      product.noOfKatta = oldQty + 1;
+      product.quantity = product.noOfKatta! * product.kattatypeValue!;
+    } else {
+      if (oldQty == 0) return;
+      product.noOfKatta = oldQty - 1;
+      product.quantity = product.noOfKatta! * product.kattatypeValue!;
+
+      /// Remove item from cart when qty = 0
+      if (product.noOfKatta == 0) {
+        removedProduct = product;
+        carts.removeAt(index);
+      }
+    }
+    cartTotal.value = carts.fold(0.0, (sum, item) {
+      final price = double.tryParse(item.price.toString()) ?? 0.0;
+      final quantity = item.noOfKatta ?? 0;
+      final kattaSize = item.kattatypeValue ?? 0;
+      return sum + (price * quantity * kattaSize);
+    });
+    update();
+
+    /// Fire API call
+    final payload = {
+      "product_id": productId.toString(),
+      "kattatype_id": kattaTypeId,
+      "action": action,
+      if (box.read("userRole") != "party") "party_id": box.read("partyId"),
+    };
+
+    final result = await ApiClient.cartUpdate(payload);
+
+    /// Handle API response
+    result.when(
+      (success) {
+        if (categoriesController.selectedCategory.value == "") {
+          categoriesController.recommendedProduct();
+        } else {
+          categoriesController.product();
+        }
+
+        // Do nothing
+        // Cart already reflects correct state
       },
       (error) {
+        if (removedProduct != null) {
+          carts.insert(index, removedProduct);
+          removedProduct.noOfKatta = oldQty;
+        } else {
+          product.noOfKatta = oldQty;
+        }
+
+        update();
+
         UiConstants.errorSnackBar(
-          title: 'Error!',
+          title: 'Error',
           message: error.message.toString(),
         );
-        isLoading.value = false;
-        update();
       },
     );
   }
+
+  // /// Cart update
+  // Future<void> cartUpdate({
+  //   required String productId,
+  //   required String kattaTypeId,
+  //   required String action,
+  // }) async {
+  //   update();
+  //   final Map<String, dynamic> payload;
+  //   if (box.read("userRole") == "party") {
+  //     payload = {
+  //       "product_id": productId,
+  //       "kattatype_id": kattaTypeId,
+  //       "action": action,
+  //     };
+  //   } else {
+  //     payload = {
+  //       "product_id": productId,
+  //       "kattatype_id": kattaTypeId,
+  //       "action": action,
+  //       "party_id": box.read("partyId"),
+  //     };
+  //   }
+  //
+  //   log('Payload : $payload');
+  //   final Result<bool, MessageModel> data = await ApiClient.cartUpdate(payload);
+  //   data.when(
+  //     (data) {
+  //       cartNoLoading();
+  //     },
+  //     (error) {
+  //       UiConstants.errorSnackBar(
+  //         title: 'Error!',
+  //         message: error.message.toString(),
+  //       );
+  //       isLoading.value = false;
+  //       update();
+  //     },
+  //   );
+  // }
 
   /// Place Order
   Future<void> placeOrder() async {
@@ -192,9 +279,6 @@ class CartController extends GetxController {
         "party_id": box.read("partyId"),
       };
     }
-
-    print("Payload : $payload");
-
     final Result<bool, MessageModel> data = await ApiClient.placeOrder(payload);
     data.when(
       (data) async {

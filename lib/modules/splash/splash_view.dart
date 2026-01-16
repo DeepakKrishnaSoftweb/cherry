@@ -12,15 +12,8 @@ class SplashView extends GetView<SplashController> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        //color: ColorPalette.lightSecondaryColor,
         decoration: BoxDecoration(
           color: ColorPalette.greenish,
-          // gradient: const LinearGradient(
-          //   colors: [ColorPalette.lightSecondaryColor,ColorPalette.secondaryColor,ColorPalette.primaryColor],
-          //   // light → dark green
-          //   begin: Alignment.centerLeft,
-          //   end: Alignment.centerRight,
-          // ),
         ),
         child: ScaleTransition(
           scale: controller.animation,

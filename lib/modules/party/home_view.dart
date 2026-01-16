@@ -303,7 +303,7 @@ class HomeView extends StatelessWidget {
                                       SizedBox(width: Get.width * 0.02),
                                       GestureDetector(
                                         onTap: () {
-                                          storage.billId(item.id.toString());
+                                          storage.chatId(item.id.toString());
                                           storage.brokerId(
                                             item.brokerId.toString(),
                                           );
@@ -311,9 +311,6 @@ class HomeView extends StatelessWidget {
                                             AppRoutes.chat,
                                             arguments: {
                                               "invoiceNumber": item.billNo,
-                                              "grandTotal":
-                                                  item.grandTotalAmount,
-                                              "dueAmount": item.dueAmount,
                                             },
                                           );
                                         },

@@ -10,10 +10,27 @@ import '../../utils/constants/app_constant_ui/universal_loader.dart';
 import '../../utils/constants/app_constant_ui/universal_text.dart';
 import 'image_preview.dart';
 
-class ChatView extends StatelessWidget {
+class ChatView extends StatefulWidget {
+  const ChatView({super.key});
+
+  @override
+  State<ChatView> createState() => _ChatViewState();
+}
+
+class _ChatViewState extends State<ChatView> {
   final ChatController controller = Get.put(ChatController());
 
-  ChatView({super.key});
+  @override
+  void initState() {
+    super.initState();
+    controller.init();
+  }
+
+  @override
+  void dispose() {
+    controller.disposeData();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -236,6 +253,104 @@ class ChatView extends StatelessWidget {
                                                     );
                                                   }),
                                                 ),
+                                              ),
+                                            ),
+                                          ),
+                                      if (msg.audioPath!.isNotEmpty)
+                                        if (msg.audioPath != null &&
+                                            msg.audioPath!.isNotEmpty)
+                                          Card(
+                                            margin: EdgeInsets.only(
+                                              top: Get.height * 0.005,
+                                              bottom: Get.height * 0.005
+                                            ),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                            ),
+                                            elevation: 3,
+                                            child: Padding(
+                                              padding: const EdgeInsets.all(8),
+                                              child: Column(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Obx(
+                                                    () => IconButton(
+                                                      icon: Icon(
+                                                        controller
+                                                                .isPlaying
+                                                                .value
+                                                            ? Icons.pause_circle
+                                                            : Icons.play_circle,
+                                                        size: 50,
+                                                        color: Colors.green,
+                                                      ),
+                                                      onPressed: () {
+                                                        print("AudioPath : ${msg.audioPath!.first}");
+                                                        controller
+                                                            .togglePlayPause(msg.audioPath!.first);
+                                                      },
+                                                    ),
+                                                  ),
+                                                  Obx(() {
+                                                    return Slider(
+                                                      activeColor: ColorPalette
+                                                          .primaryColor,
+                                                      inactiveColor:
+                                                          ColorPalette
+                                                              .greyColor,
+                                                      thumbColor: ColorPalette
+                                                          .primaryColor,
+                                                      value: controller
+
+                                                          .position
+                                                          .value
+                                                          .inSeconds
+                                                          .toDouble(),
+                                                      min: 0,
+                                                      max:
+                                                          controller
+                                                                  .duration
+                                                                  .value
+                                                                  .inSeconds >
+                                                              0
+                                                          ? controller
+                                                                .duration
+                                                                .value
+                                                                .inSeconds
+                                                                .toDouble()
+                                                          : 1,
+                                                      onChanged: (value) =>
+                                                          controller
+                                                              .seekTo(value),
+                                                    );
+                                                  }),
+                                                  Obx(
+                                                    () => Row(
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .spaceBetween,
+                                                      children: [
+                                                        Text(
+                                                          controller
+                                                              .formatTime(
+                                                                controller
+                                                                    .position
+                                                                    .value,
+                                                              ),
+                                                        ),
+                                                        Text(
+                                                          controller
+                                                              .formatTime(
+                                                                controller
+                                                                    .duration
+                                                                    .value,
+                                                              ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ],
                                               ),
                                             ),
                                           ),

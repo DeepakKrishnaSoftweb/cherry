@@ -301,7 +301,7 @@ class BillView extends StatelessWidget {
   }
 
   Widget row({required String title, required String value}){
-    return  Padding(
+    return Padding(
       padding: EdgeInsets.symmetric(horizontal: 5),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,

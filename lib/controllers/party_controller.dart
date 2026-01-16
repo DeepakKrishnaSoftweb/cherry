@@ -100,7 +100,7 @@ class PartyController extends GetxController {
                 onTap: () async {
                   Get.back();
                   storage.partyId(id.toString());
-                  Get.toNamed(AppRoutes.products);
+                  Get.toNamed(AppRoutes.categories);
                 },
               ),
             ],

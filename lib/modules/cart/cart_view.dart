@@ -607,7 +607,7 @@ class QuantitySelector extends StatelessWidget {
             icon: Icons.remove,
             onPressed: () {
               controller.cartUpdate(
-                productId: item.product!.id.toString(),
+                productId: item.product!.id!,
                 kattaTypeId: item.kattatypeId.toString(),
                 action: "decrement",
               );
@@ -625,7 +625,7 @@ class QuantitySelector extends StatelessWidget {
             icon: Icons.add,
             onPressed: () {
               controller.cartUpdate(
-                productId: item.product!.id.toString(),
+                productId: item.product!.id!,
                 kattaTypeId: item.kattatypeId.toString(),
                 action: "increment",
               );

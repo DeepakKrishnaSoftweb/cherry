@@ -20,4 +20,5 @@ abstract class AppRoutes {
   static const addresses = '/addresses';
   static const brokerOrdersView = '/brokerOrdersView';
   static const chat = '/chat';
+  static const categories = '/categories';
 }

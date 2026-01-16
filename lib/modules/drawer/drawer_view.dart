@@ -42,13 +42,21 @@ class _DrawerScreenState extends State<DrawerScreen> {
           },
         },
         {
-          "title": "Products",
+          "title": "Categories",
           "icon": AppImages.products,
           "route": () {
             Get.back();
-            Get.toNamed(AppRoutes.products);
+            Get.toNamed(AppRoutes.categories);
           },
         },
+        // {
+        //   "title": "Products",
+        //   "icon": AppImages.products,
+        //   "route": () {
+        //     Get.back();
+        //     Get.toNamed(AppRoutes.products);
+        //   },
+        // },
         {
           "title": "Cart",
           "icon": AppImages.cart,

@@ -13,6 +13,7 @@ import 'package:path/path.dart';
 
 import '../models/bill_details_model.dart';
 import '../models/cart_model.dart';
+import '../models/categories_model.dart';
 import '../models/chat_model.dart';
 import '../models/message_model.dart';
 import '../models/order_details_model.dart';
@@ -249,13 +250,59 @@ base class ApiClient {
     }
   }
 
+  //Product List By SubCategory
+  static Future<Result<ProductData, MessageModel>> productListBySubCategoryId({
+    required String categoryId,
+    String? subCategoryId,
+  }) async {
+    final Uri url;
+    if (subCategoryId != null) {
+      url = Uri.parse(
+        BaseUrl.baseUrl +
+            ApiEndPoint.productsByCategoryId(categoryId, subCategoryId),
+      );
+    } else {
+      url = Uri.parse(BaseUrl.baseUrl + ApiEndPoint.productsById(categoryId));
+    }
+
+    try {
+      final http.Response response = await http.get(
+        url,
+        headers: _restApiHeaders,
+      );
+      if (response.statusCode == 200) {
+        final result = ProductData.fromJson(jsonDecode(response.body));
+        return Success(result);
+      } else {
+        return Error(MessageModel.fromJson(jsonDecode(response.body)));
+      }
+    } catch (exception) {
+      rethrow;
+    }
+  }
+
   //Product List
-  static Future<Result<ProductData, MessageModel>> productListByPartyId(
-    String id,
-  ) async {
-    final Uri url = Uri.parse(
-      BaseUrl.baseUrl + ApiEndPoint.productsByPartyId(id),
-    );
+  static Future<Result<ProductData, MessageModel>> productListByPartyId({
+    required String partyId,
+    required String categoryId,
+    String? subCategoryId,
+  }) async {
+    final Uri url;
+    if (subCategoryId != null) {
+      url = Uri.parse(
+        BaseUrl.baseUrl +
+            ApiEndPoint.productsByPartyCategoryId(
+              partyId,
+              categoryId,
+              subCategoryId,
+            ),
+      );
+    } else {
+      url = Uri.parse(
+        BaseUrl.baseUrl + ApiEndPoint.productsByPartyId(partyId, categoryId),
+      );
+    }
+
     try {
       final http.Response response = await http.get(
         url,
@@ -319,12 +366,16 @@ base class ApiClient {
     final Uri url = Uri.parse(
       BaseUrl.baseUrl + ApiEndPoint.cartUpdateKattaType,
     );
+
+    print("Url : $url");
     try {
       final http.Response response = await http.post(
         url,
         body: body,
         headers: _restApiHeaders,
       );
+      print("response : $response");
+
       if (response.statusCode == 200) {
         final result = true;
         return Success(result);
@@ -886,10 +937,54 @@ base class ApiClient {
         headers: _restApiHeaders,
       );
 
-
       log("Response : ${jsonDecode(response.body)}");
       if (response.statusCode == 200) {
         final result = true;
+        return Success(result);
+      } else {
+        return Error(MessageModel.fromJson(jsonDecode(response.body)));
+      }
+    } catch (exception) {
+      rethrow;
+    }
+  }
+
+  // Category List
+  static Future<Result<CategoriesData, MessageModel>> categoryList() async {
+    final Uri url = Uri.parse(BaseUrl.baseUrl + ApiEndPoint.categoriesList);
+
+    try {
+      final http.Response response = await http.get(
+        url,
+        headers: _restApiHeaders,
+      );
+      if (response.statusCode == 200) {
+        final result = CategoriesData.fromJson(jsonDecode(response.body));
+        return Success(result);
+      } else {
+        return Error(MessageModel.fromJson(jsonDecode(response.body)));
+      }
+    } catch (exception) {
+      rethrow;
+    }
+  }
+
+  // Sub Category List
+  static Future<Result<CategoriesData, MessageModel>> subCategoriesList(
+    String id,
+  ) async {
+    final Uri url = Uri.parse(
+      BaseUrl.baseUrl + ApiEndPoint.subCategoriesList(id),
+    );
+
+    try {
+      final http.Response response = await http.get(
+        url,
+        headers: _restApiHeaders,
+      );
+
+      if (response.statusCode == 200) {
+        final result = CategoriesData.fromJson(jsonDecode(response.body));
         return Success(result);
       } else {
         return Error(MessageModel.fromJson(jsonDecode(response.body)));

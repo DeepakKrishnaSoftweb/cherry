@@ -39,6 +39,10 @@ class Storage {
     box.write('billId', value);
   }
 
+  void chatId(String value) {
+    box.write('chatId', value);
+  }
+
   void partyId(String value) {
     box.write('partyId', value);
   }
@@ -53,6 +57,14 @@ class Storage {
 
   void brokerId(String value) {
     box.write('brokerId', value);
+  }
+
+  void categoryId(String value) {
+    box.write('categoryId', value);
+  }
+
+  void subCategoryId(String value) {
+    box.write('subCategoryId', value);
   }
 
   void setDeviceToken(String value) => box.write('deviceToken', value);

@@ -36,8 +36,21 @@ abstract final class ApiEndPoint {
   /// Products
   static const String products = 'product-list';
 
-  /// Broker Product List By Party Id
-  static String productsByPartyId(String partyId) => 'product-list/$partyId';
+  /// Products By SubcategoryId
+  static String productsByCategoryId(String categoryId, String subCategoryId) =>
+      'product-list?category_id=$categoryId&subcategory_id=$subCategoryId';
+
+  /// Products By categoryId
+  static String productsById(String categoryId) =>
+      'product-list?category_id=$categoryId';
+
+  /// Broker Products By SubcategoryId & Party Id
+  static String productsByPartyCategoryId(String partyId,String categoryId, String subCategoryId) =>
+      'product-list?party_id=$partyId&category_id=$categoryId&subcategory_id=$subCategoryId';
+
+  /// Broker Products By categoryId & Party Id
+  static String productsByPartyId(String partyId,String categoryId) =>
+      'product-list?party_id=$partyId&category_id=$categoryId';
 
   /// Cart
   static const String cart = 'cart-list';
@@ -75,7 +88,8 @@ abstract final class ApiEndPoint {
   /// Address List
   static const String addressList = 'party-addresses';
 
-  static String addressListById(String addressId) => 'party-addresses/$addressId';
+  static String addressListById(String addressId) =>
+      'party-addresses/$addressId';
 
   /// Add Address
   static const String addAddress = 'party-addresses-add';
@@ -87,13 +101,16 @@ abstract final class ApiEndPoint {
   static const String states = 'states';
 
   /// Update Address
-  static String updateAddress(String addressId) => 'party-addresses-update/$addressId';
+  static String updateAddress(String addressId) =>
+      'party-addresses-update/$addressId';
 
   /// Delete Address
-  static String deleteAddress(String addressId) => 'party-addresses-delete/$addressId';
+  static String deleteAddress(String addressId) =>
+      'party-addresses-delete/$addressId';
 
   /// Address by id
-  static String addressById(String addressId) => 'party-addresses-show/$addressId';
+  static String addressById(String addressId) =>
+      'party-addresses-show/$addressId';
 
   /// Broker Party Order List
   static String partyOrderList(String orderId) => 'party-order-list/$orderId';
@@ -106,4 +123,11 @@ abstract final class ApiEndPoint {
 
   /// Delete Chat
   static const String deleteChat = 'delete-chats';
+
+  /// Sub Categories
+  static String subCategoriesList(String categoryId) =>
+      'subcategories/$categoryId';
+
+  /// Categories List
+  static const String categoriesList = 'categories';
 }
